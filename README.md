@@ -4,7 +4,7 @@ Application web pour composer son onze de départ idéal en respectant un budget
 et une formation. Elle sert de support à un pipeline CI/CD complet
 (mini projet DevOps).
 
-> Projet en cours de construction. Les joueurs et les clubs sont fictifs.
+> Projet en cours de construction. Les joueurs sont réels (années 2010) ; les notes et les prix sont inventés pour le jeu.
 
 ## Architecture prévue
 
