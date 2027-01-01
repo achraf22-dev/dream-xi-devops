@@ -1,4 +1,5 @@
-# Une vérification par semaine ; les mises à jour mineures sont regroupées
+# Une vérification par semaine, et à chaque modification de ce fichier.
+# Les mises à jour mineures sont regroupées dans une seule pull request.
 version: 2
 updates:
   - package-ecosystem: npm
