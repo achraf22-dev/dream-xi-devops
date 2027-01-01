@@ -22,9 +22,18 @@ pipeline {
             }
         }
 
-        stage('Tests du backend') {
-            steps {
-                sh 'sh ci/test-backend.sh'
+        stage('Tests') {
+            parallel {
+                stage('Backend') {
+                    steps {
+                        sh 'sh ci/test-backend.sh'
+                    }
+                }
+                stage('Frontend') {
+                    steps {
+                        sh 'sh ci/test-frontend.sh'
+                    }
+                }
             }
         }
 

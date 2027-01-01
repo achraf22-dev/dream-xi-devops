@@ -17,6 +17,12 @@ et une formation. Elle sert de support à un pipeline CI/CD complet
 
 Chaque composant s'exécute dans un conteneur Docker distinct.
 
+## Lancer l'application
+
+1. Copier `.env.example` vers `.env` et y choisir deux mots de passe.
+2. Lancer `docker compose up -d --build`.
+3. Ouvrir <http://127.0.0.1:8088>.
+
 ## Outils du pipeline
 
 GitHub, GitHub Actions, Dependabot, Jenkins, Docker, Docker Compose,

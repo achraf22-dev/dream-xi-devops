@@ -1,0 +1,59 @@
+name: dream-xi
+
+services:
+  frontend:
+    image: achraf22dev/dream-xi-frontend:${APP_VERSION:-local}
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8088}:8080"
+    networks: [public]
+
+  backend:
+    image: achraf22dev/dream-xi-backend:${APP_VERSION:-local}
+    build:
+      context: ./backend
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: dreamxi
+      DB_USER: dreamxi
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant, voir .env.example}
+    networks: [public, private]
+
+  # Aucun port publié : seule l'API peut joindre la base
+  db:
+    image: mysql:8.4
+    command: --performance-schema=OFF --innodb-buffer-pool-size=64M
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: dreamxi
+      MYSQL_USER: dreamxi
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant, voir .env.example}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant, voir .env.example}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # Par TCP : MySQL n'écoute sur le réseau qu'une fois l'initialisation terminée
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    networks: [private]
+
+networks:
+  public:
+  private:
+    internal: true
+
+volumes:
+  db-data:
