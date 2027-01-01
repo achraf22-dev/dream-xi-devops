@@ -2,14 +2,16 @@
 FROM node:24-alpine AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
-# --- Tests : docker build --target test . ---
+# --- Tests : lancés par ci/test-backend.sh, avec un vrai MySQL ---
 FROM dependencies AS test
 COPY src ./src
 COPY db ./db
 COPY test ./test
-RUN npm test
+RUN mkdir coverage && chown node:node coverage
+USER node
+CMD ["npm", "run", "test:coverage"]
 
 # --- Image finale ---
 FROM node:24-alpine AS production

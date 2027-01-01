@@ -22,6 +22,12 @@ pipeline {
             }
         }
 
+        stage('Tests du backend') {
+            steps {
+                sh 'sh ci/test-backend.sh'
+            }
+        }
+
         stage('Analyse SonarQube Cloud') {
             steps {
                 // Le scanner tourne dans son propre conteneur et lit le workspace de Jenkins
@@ -31,7 +37,7 @@ pipeline {
                             --volumes-from "$(hostname)" \
                             -w "$WORKSPACE" \
                             -e SONAR_TOKEN \
-                            -v dream-xi-sonar-cache:/opt/sonar-scanner/.sonar/cache \
+                            -v dream-xi-sonar-home:/opt/sonar-scanner/.sonar \
                             sonarsource/sonar-scanner-cli:11
                     '''
                 }
