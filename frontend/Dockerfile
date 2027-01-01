@@ -9,7 +9,7 @@ FROM dependencies AS test
 COPY vite.config.js ./
 COPY src ./src
 COPY test ./test
-RUN mkdir coverage && chown node:node . coverage
+RUN mkdir coverage && chown node:node . coverage node_modules
 USER node
 CMD ["npm", "run", "test:coverage"]
 

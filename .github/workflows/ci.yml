@@ -1,0 +1,60 @@
+name: CI
+
+# Vérifie chaque proposition de changement ; Jenkins s'occupe ensuite de l'analyse,
+# de la publication et du déploiement de la branche main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests ${{ matrix.composant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        composant: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lancer les tests
+        run: sh "ci/test-${{ matrix.composant }}.sh"
+
+  images:
+    name: Image ${{ matrix.composant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        composant: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construire l'image sans la publier
+        run: docker build "${{ matrix.composant }}"
+
+  configuration:
+    name: Docker Compose et Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Vérifier docker-compose.yml
+        run: DB_PASSWORD=test DB_ROOT_PASSWORD=test docker compose config --quiet
+      - name: Vérifier les playbooks
+        working-directory: ansible
+        run: ansible-playbook setup.yml deploy.yml --syntax-check

@@ -1,0 +1,45 @@
+# Une vérification par semaine ; les mises à jour mineures sont regroupées
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/backend, /frontend]
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm-mineures:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(npm)"
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Rester sur la version LTS de Node.js ; le changement se fait à la main
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "chore(docker)"
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Une version majeure de MySQL demande une migration des données
+      - dependency-name: mysql
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "chore(docker)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(actions)"
