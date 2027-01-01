@@ -1,0 +1,93 @@
+---
+# Déploie une version précise de Dream XI :
+#   ansible-playbook deploy.yml -e app_version=1.0.8
+- name: Déployer Dream XI
+  hosts: serveurs
+  become: true
+
+  vars:
+    app_dir: /opt/dream-xi
+    app_port: 80
+
+  tasks:
+    - name: Vérifier qu'une version est fournie
+      ansible.builtin.assert:
+        that: app_version is defined and app_version is match('^[0-9]+\.[0-9]+\.[0-9]+$')
+        fail_msg: "Version attendue, par exemple : -e app_version=1.0.8"
+
+    - name: Copier le fichier Docker Compose
+      ansible.builtin.copy:
+        src: ../docker-compose.yml
+        dest: "{{ app_dir }}/docker-compose.yml"
+        owner: root
+        group: root
+        mode: "0640"
+
+    # force: false -> les mots de passe sont créés une seule fois, sur le serveur
+    - name: Créer les mots de passe de la base au premier déploiement
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/.env"
+        content: |
+          DB_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}
+          DB_ROOT_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}
+        owner: root
+        group: root
+        mode: "0600"
+        force: false
+      no_log: true
+
+    - name: Indiquer la version et l'adresse de l'application
+      ansible.builtin.lineinfile:
+        path: "{{ app_dir }}/.env"
+        regexp: "^{{ item.name }}="
+        line: "{{ item.name }}={{ item.value }}"
+      loop:
+        - { name: APP_VERSION, value: "{{ app_version }}" }
+        - { name: APP_BIND, value: "0.0.0.0" }
+        - { name: APP_PORT, value: "{{ app_port }}" }
+
+    - name: Télécharger les images
+      ansible.builtin.command:
+        cmd: docker compose pull --quiet
+        chdir: "{{ app_dir }}"
+      register: pull
+      until: pull.rc == 0
+      retries: 3
+      delay: 10
+      changed_when: false
+
+    - name: Démarrer les conteneurs et vérifier l'application
+      block:
+        - name: Démarrer les conteneurs et attendre qu'ils soient prêts
+          ansible.builtin.command:
+            cmd: docker compose up --detach --no-build --remove-orphans --wait --wait-timeout 240
+            chdir: "{{ app_dir }}"
+          register: up
+          changed_when: "'Started' in up.stderr or 'Recreated' in up.stderr"
+
+        - name: Vérifier que la bonne version répond
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ app_port }}/api/health"
+          register: health
+          until: health.json is defined and health.json.version == app_version
+          retries: 10
+          delay: 3
+
+        - name: Vérifier que l'interface s'affiche
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:{{ app_port }}/"
+            return_content: true
+          register: page
+          failed_when: "'Dream XI' not in page.content"
+
+      rescue:
+        - name: Récupérer les journaux des conteneurs
+          ansible.builtin.command:
+            cmd: docker compose logs --no-color --tail 40
+            chdir: "{{ app_dir }}"
+          register: logs
+          changed_when: false
+
+        - name: Signaler l'échec du déploiement
+          ansible.builtin.fail:
+            msg: "{{ logs.stdout_lines }}"

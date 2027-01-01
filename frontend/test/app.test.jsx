@@ -154,5 +154,5 @@ test('propose de réessayer si le serveur est arrêté', async () => {
   await screen.findByText(/Le serveur ne répond pas/);
   down = false;
   await click('Réessayer');
-  await screen.findByRole('region', { name: 'Terrain' });
+  expect(await screen.findByRole('region', { name: 'Terrain' })).toBeTruthy();
 });
