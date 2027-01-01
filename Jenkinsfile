@@ -21,6 +21,21 @@ pipeline {
                 sh 'ansible --version'
             }
         }
+
+        stage('Analyse SonarQube Cloud') {
+            steps {
+                // Le scanner tourne dans son propre conteneur et lit le workspace de Jenkins
+                withCredentials([string(credentialsId: 'sonarcloud-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        docker run --rm \
+                            --volumes-from "$(hostname)" \
+                            -w "$WORKSPACE" \
+                            -e SONAR_TOKEN \
+                            sonarsource/sonar-scanner-cli:11
+                    '''
+                }
+            }
+        }
     }
 
     post {
