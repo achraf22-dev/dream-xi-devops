@@ -4,9 +4,25 @@ Application web pour composer son onze de départ idéal en respectant un budget
 et une formation. Elle sert de support à un pipeline CI/CD complet
 (mini projet DevOps).
 
-> Projet en cours de construction. Les joueurs sont réels (années 2010) ; les notes et les prix sont inventés pour le jeu.
+**[Lire le rapport complet (PDF)](rapport/Rapport_Dream_XI.pdf)** : architecture, schéma du pipeline, rôle de chaque outil et procédure d'exécution.
 
-## Architecture prévue
+Les joueurs sont réels (années 2010) ; les notes et les prix sont inventés pour le jeu.
+
+## Où trouver chaque livrable
+
+| Livrable | Emplacement |
+|---|---|
+| Rapport et documentation technique | [`rapport/Rapport_Dream_XI.pdf`](rapport/Rapport_Dream_XI.pdf) |
+| Pipeline Jenkins | [`Jenkinsfile`](Jenkinsfile) |
+| Dockerfiles | [`backend/Dockerfile`](backend/Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile) |
+| Docker Compose | [`docker-compose.yml`](docker-compose.yml) |
+| GitHub Actions | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Dependabot | [`.github/dependabot.yml`](.github/dependabot.yml) |
+| Ansible | [`ansible/`](ansible) |
+| Images publiées | [backend](https://hub.docker.com/r/achraf22dev/dream-xi-backend), [frontend](https://hub.docker.com/r/achraf22dev/dream-xi-frontend) |
+| Qualité du code | [SonarQube Cloud](https://sonarcloud.io/project/overview?id=achraf22-dev_dream-xi-devops) |
+
+## Architecture
 
 | Composant | Technologie | Dossier |
 |---|---|---|
