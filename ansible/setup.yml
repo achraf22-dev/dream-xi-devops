@@ -1,0 +1,43 @@
+---
+# Prépare le serveur : peut être relancé sans risque, seuls les écarts sont corrigés
+- name: Configurer le serveur Dream XI
+  hosts: serveurs
+  become: true
+
+  tasks:
+    - name: Associer le nom de la machine à son adresse locale
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1\t{{ ansible_facts['hostname'] }}"
+
+    - name: Installer Docker et Docker Compose
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-cli
+          - docker-compose
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Démarrer Docker maintenant et à chaque démarrage
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Créer le dossier de l'application
+      ansible.builtin.file:
+        path: /opt/dream-xi
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+
+    - name: Vérifier que Docker et Docker Compose répondent
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - docker version --format {% raw %}{{.Server.Version}}{% endraw %}
+        - docker compose version
+      changed_when: false

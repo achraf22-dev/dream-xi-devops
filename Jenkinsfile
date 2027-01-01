@@ -31,8 +31,19 @@ pipeline {
                             --volumes-from "$(hostname)" \
                             -w "$WORKSPACE" \
                             -e SONAR_TOKEN \
+                            -v dream-xi-sonar-cache:/opt/sonar-scanner/.sonar/cache \
                             sonarsource/sonar-scanner-cli:11
                     '''
+                }
+            }
+        }
+
+        stage('Configuration du serveur (Ansible)') {
+            steps {
+                withCredentials([string(credentialsId: 'kali-sudo-password', variable: 'KALI_SUDO_PASSWORD')]) {
+                    dir('ansible') {
+                        sh 'ansible-playbook setup.yml'
+                    }
                 }
             }
         }
