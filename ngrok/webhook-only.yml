@@ -1,0 +1,8 @@
+# Expose uniquement le webhook GitHub de Jenkins ; tout le reste est refusé
+on_http_request:
+  - expressions:
+      - "req.url.path != '/github-webhook/'"
+    actions:
+      - type: deny
+        config:
+          status_code: 403

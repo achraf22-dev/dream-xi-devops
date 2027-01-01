@@ -21,3 +21,13 @@ Chaque composant s'exécute dans un conteneur Docker distinct.
 
 GitHub, GitHub Actions, Dependabot, Jenkins, Docker, Docker Compose,
 SonarQube Cloud, Slack et Ansible.
+
+## Webhook GitHub vers Jenkins
+
+Jenkins tourne en local : ngrok lui transmet les webhooks de GitHub. La règle
+`ngrok/webhook-only.yml` n'expose que `/github-webhook/`, le reste de Jenkins
+est refusé. À lancer depuis la racine du projet :
+
+```
+ngrok http 8080 --traffic-policy-file ngrok/webhook-only.yml
+```
